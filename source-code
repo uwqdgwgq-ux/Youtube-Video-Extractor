@@ -1,0 +1,41 @@
+#include <iostream>
+#include <string>
+#include <cstdlib>
+#include <Windows.h>
+
+int main() {
+    std::string link;
+    std::cout << "Paste your youtube link here!: ";
+    std::getline(std::cin, link);
+
+    std::string folder;
+    std::cout << "Type the file directory you want to save the MP4 in, for example C:\\Videos: ";
+    std::getline(std::cin, folder);
+
+    std::string watermark;
+    std::cout << "Watermark text: ";
+    std::getline(std::cin, watermark);
+
+    std::string name;
+    std::cout << "Name for the finished file (no .mp4): ";
+    std::getline(std::cin, name);
+
+    std::string tempFile = folder + "\\temp.mp4";
+    std::string finalFile = folder + "\\" + name + ".mp4";
+
+    std::cout << "Downloading sit tight...\n";
+    // Fixed: "yt-dlp" spelling + proper \" quotes around link
+    std::string downloadCommand = "yt-dlp -f mp4 -o \"" + tempFile + "\" \"" + link + "\"";
+    system(downloadCommand.c_str());
+
+    std::cout << "Adding watermark..." << std::endl;
+    // Fixed: fontfile syntax, fontsize=24, x=w-tw-10, and proper concatenation for finalFile
+    std::string watermarkCommand = "ffmpeg -y -i \"" + tempFile + "\" -vf \"drawtext=text='" + watermark + "':fontfile='C\\:/Windows/Fonts/arial.ttf':fontsize=24:fontcolor=white@0.6:x=w-tw-10:y=h-th-10\" -codec:a copy \"" + finalFile + "\"";
+    system(watermarkCommand.c_str());
+
+    std::string deleteCommand = "del \"" + tempFile + "\"";
+    system(deleteCommand.c_str());
+
+    MessageBoxA(NULL, "All done! Your video is saved!", "Video extractor", MB_OK);
+    return 0;
+}
